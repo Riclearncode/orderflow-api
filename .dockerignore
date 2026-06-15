@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+.idea/
+.vscode/
+.tools/
+TestResults/
+*.user
+*.suo
+*.cache
+*.log
+docker-compose.override.yml

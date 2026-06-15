@@ -1,0 +1,141 @@
+@OrderFlow.API_HostAddress = http://localhost:5260
+
+GET {{OrderFlow.API_HostAddress}}/api/health
+Accept: application/json
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@orderflow.local",
+  "password": "Admin@123"
+}
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/auth/me
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/products?search=keyboard&sortBy=price&sortDirection=asc&pageIndex=1&pageSize=10
+Accept: application/json
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/products
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "categoryId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
+  "name": "Developer Keyboard",
+  "sku": "KEY-DEV-001",
+  "description": "Compact keyboard for daily coding",
+  "price": 1350000,
+  "stockQuantity": 25
+}
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/cart
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/cart/items
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "productId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+  "quantity": 2
+}
+
+###
+
+PUT {{OrderFlow.API_HostAddress}}/api/cart/items/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+###
+
+DELETE {{OrderFlow.API_HostAddress}}/api/cart/items/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+DELETE {{OrderFlow.API_HostAddress}}/api/cart/clear
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/orders
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "shippingFullName": "Nguyen Van A",
+  "shippingPhoneNumber": "0900000000",
+  "shippingAddressLine": "123 Nguyen Trai",
+  "shippingWard": "Ward 1",
+  "shippingDistrict": "District 1",
+  "shippingCity": "Ho Chi Minh City",
+  "shippingCountry": "Vietnam"
+}
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/orders/my?pageIndex=1&pageSize=10
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+PUT {{OrderFlow.API_HostAddress}}/api/orders/{{order_id}}/cancel
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/payments/orders/{{order_id}}/simulate
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "simulateResult": "success"
+}
+
+###
+
+POST {{OrderFlow.API_HostAddress}}/api/payments/orders/{{order_id}}/simulate
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "simulateResult": "failed"
+}
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/payments/orders/{{order_id}}
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###
+
+GET {{OrderFlow.API_HostAddress}}/api/payments?pageIndex=1&pageSize=10
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+###

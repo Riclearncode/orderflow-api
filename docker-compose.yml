@@ -1,0 +1,65 @@
+services:
+  orderflow-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: orderflow-api:latest
+    container_name: orderflow-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      HttpsRedirection__Enabled: "false"
+      Database__ApplyMigrationsOnStartup: "true"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=OrderFlowDb;User Id=sa;Password=${ORDERFLOW_SA_PASSWORD:-OrderFlow_12345};TrustServerCertificate=True;Encrypt=False"
+      ConnectionStrings__HangfireConnection: "Server=sqlserver,1433;Database=OrderFlowDb;User Id=sa;Password=${ORDERFLOW_SA_PASSWORD:-OrderFlow_12345};TrustServerCertificate=True;Encrypt=False"
+      ConnectionStrings__Redis: "redis:6379"
+      Jwt__Issuer: OrderFlow
+      Jwt__Audience: OrderFlow.Client
+      Jwt__Secret: "${ORDERFLOW_JWT_SECRET:-CHANGE_ME_TO_A_LONG_RANDOM_SECRET_FOR_DOCKER_1234567890}"
+      Jwt__ExpiresInMinutes: "120"
+    ports:
+      - "${ORDERFLOW_API_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: orderflow-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${ORDERFLOW_SA_PASSWORD:-OrderFlow_12345}"
+    ports:
+      - "${ORDERFLOW_DB_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -Q \"SELECT 1\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: orderflow-redis
+    ports:
+      - "${ORDERFLOW_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+  redis-data:
